@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color"
+content="#0A0E1A">
+
+<link rel="manifest"
+href="manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Aurora – Health Companion</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/tabler-icons.min.css">
+<style>
+:root{
+  --aur-deep:#0A0E1A;--aur-purple:#7B5EA7;--aur-teal:#2ECFB4;
+  --aur-soft:#A78BFA;--aur-muted:rgba(255,255,255,0.5);
+  --aur-border:rgba(255,255,255,0.08);--aur-amber:#FAC775;--aur-coral:#F0997B;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+html,body{height:100%;background:#000;}
+body{display:flex;justify-content:center;align-items:center;min-height:100vh;}
+.app{background:#0A0E1A;color:#F0EDE8;border-radius:36px;overflow:hidden;
+  width:390px;height:844px;position:relative;border:1px solid rgba(255,255,255,0.06);
+  box-shadow:0 32px 80px rgba(0,0,0,0.6);}
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden;}
+.screen.active{display:flex;}
+.scroll-content{flex:1;overflow-y:auto;padding:52px 20px 16px;}
+.scroll-content::-webkit-scrollbar{display:none;}
+.aurora-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);}
+.blob1{width:320px;height:320px;background:rgba(123,94,167,0.18);top:-80px;right:-60px;animation:drift1 8s ease-in-out infinite;}
+.blob2{width:260px;height:260px;background:rgba(46,207,180,0.1);bottom:100px;left:-80px;animation:drift2 10s ease-in-out infinite;}
+.blob3{width:200px;height:200px;background:rgba(167,139,250,0.09);top:45%;left:50%;transform:translate(-50%,-50%);animation:drift1 12s ease-in-out infinite reverse;}
+@keyframes drift1{0%,100%{transform:translate(0,0)}50%{transform:translate(18px,28px)}}
+@keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,20px)}}
+.z1{position:relative;z-index:1;}
+/* CARDS */
+.card{background:rgba(255,255,255,0.04);border:0.5px solid var(--aur-border);border-radius:20px;padding:16px;margin-bottom:12px;}
+.card-h{background:linear-gradient(135deg,rgba(46,207,180,0.07),rgba(123,94,167,0.07));border-color:rgba(46,207,180,0.18);}
+/* PILLS */
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;}
+.pt{background:rgba(46,207,180,0.15);color:#2ECFB4;}
+.pp{background:rgba(123,94,167,0.2);color:#A78BFA;}
+.pa{background:rgba(250,199,117,0.15);color:#FAC775;}
+.pr{background:rgba(240,153,123,0.15);color:#F0997B;}
+/* BUTTONS */
+.btn{width:100%;padding:15px;border:none;border-radius:16px;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-p{background:var(--aur-teal);color:#0A0E1A;}
+.btn-p:hover{opacity:.9;transform:scale(.99);}
+.btn-s{background:transparent;border:0.5px solid rgba(255,255,255,0.15);color:#F0EDE8;padding:13px;}
+.btn-s:hover{background:rgba(255,255,255,0.05);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.icon-btn{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.06);border:0.5px solid var(--aur-border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+/* NAV */
+.nav{display:flex;justify-content:space-around;align-items:center;padding:10px 0 18px;background:rgba(10,14,26,0.96);backdrop-filter:blur(10px);border-top:0.5px solid var(--aur-border);position:relative;z-index:10;}
+.ni{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 10px;border-radius:12px;}
+.ni i{font-size:22px;color:rgba(255,255,255,0.28);transition:color .2s;}
+.ni span{font-size:9px;color:rgba(255,255,255,0.28);letter-spacing:.5px;}
+.ni.active i,.ni.active span{color:var(--aur-teal);}
+/* INPUTS */
+.finput{width:100%;background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.14);border-radius:13px;padding:12px 14px;color:#F0EDE8;font-size:14px;outline:none;}
+.finput:focus{border-color:rgba(46,207,180,0.45);}
+textarea.finput{resize:none;height:72px;line-height:1.5;}
+select.finput{appearance:none;}
+select.finput option{background:#1a1f2e;}
+.flabel{font-size:11px;color:var(--aur-muted);display:block;margin-bottom:5px;letter-spacing:.4px;}
+/* MODAL */
+.modal{display:none;position:absolute;inset:0;z-index:60;background:rgba(10,14,26,0.96);border-radius:36px;padding:24px 20px;flex-direction:column;overflow-y:auto;}
+.modal.open{display:flex;}
+/* TOAST / NOTIFICATION */
+.toast{position:absolute;top:20px;left:20px;right:20px;z-index:100;background:rgba(46,207,180,0.12);border:0.5px solid rgba(46,207,180,0.3);border-radius:16px;padding:14px 16px;display:flex;align-items:flex-start;gap:10px;transform:translateY(-80px);opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1);}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.warn{background:rgba(250,199,117,0.12);border-color:rgba(250,199,117,0.3);}
+.toast.danger{background:rgba(240,153,123,0.12);border-color:rgba(240,153,123,0.3);}
+/* SLEEP */
+.sleep-status{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;border:0.5px solid;margin-bottom:12px;}
+.sleep-active{background:rgba(167,139,250,0.1);border-color:rgba(167,139,250,0.25);}
+.sleep-inactive{background:rgba(255,255,255,0.04);border-color:var(--aur-border);}
+/* PROGRESS */
+.ptrack{background:rgba(255,255,255,0.08);border-radius:100px;height:6px;overflow:hidden;}
+.pfill{height:100%;border-radius:100px;transition:width .8s ease;}
+/* CHAT */
+.cbubble{max-width:82%;padding:10px 14px;border-radius:18px;font-size:13px;line-height:1.55;margin-bottom:8px;}
+.bai{background:rgba(255,255,255,0.06);border:0.5px solid var(--aur-border);color:#F0EDE8;align-self:flex-start;border-radius:4px 18px 18px 18px;}
+.buser{background:var(--aur-purple);color:white;align-self:flex-end;border-radius:18px 4px 18px 18px;}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--aur-teal);display:inline-block;animation:tbounce 1.2s ease-in-out infinite;}
+.tdot:nth-child(2){animation-delay:.2s;}.tdot:nth-child(3){animation-delay:.4s;}
+@keyframes tbounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.pulse-ring{width:54px;height:54px;border-radius:50%;background:rgba(46,207,180,0.1);border:1.5px solid rgba(46,207,180,0.3);display:flex;align-items:center;justify-content:center;animation:pulseani 2s ease-in-out infinite;cursor:pointer;flex-shrink:0;}
+@keyframes pulseani{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(46,207,180,0.3)}50%{transform:scale(1.04);box-shadow:0 0 0 10px rgba(46,207,180,0)}}
+/* WATER BOTTLE */
+.bottle-outer{width:64px;height:120px;border:2px solid rgba(46,207,180,0.4);border-radius:8px 8px 18px 18px;position:relative;overflow:hidden;background:rgba(46,207,180,0.04);}
+.bottle-fill{position:absolute;bottom:0;left:0;right:0;background:rgba(46,207,180,0.35);transition:height 1.2s cubic-bezier(.34,1.56,.64,1);border-radius:0 0 16px 16px;}
+.wave{position:absolute;top:-8px;left:-20px;width:200%;height:16px;background:rgba(46,207,180,0.4);border-radius:50%;animation:waveani 3s linear infinite;}
+@keyframes waveani{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+/* ONBOARD */
+.ob-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.2);transition:all .3s;}
+.ob-dot.active{width:18px;border-radius:3px;background:var(--aur-teal);}
+.ob-opt{border:0.5px solid var(--aur-border);border-radius:14px;padding:12px 14px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.ob-opt.sel,.ob-opt:hover{border-color:rgba(46,207,180,0.4);background:rgba(46,207,180,0.07);}
+.opt-check{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.2);flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+/* HABIT */
+.hcheck{width:26px;height:26px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0;}
+.hcheck.done{background:var(--aur-teal);border-color:var(--aur-teal);}
+/* AVATAR */
+.avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--aur-purple),var(--aur-teal));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:white;flex-shrink:0;cursor:pointer;}
+/* STEPS */
+.steps-ring{width:120px;height:120px;position:relative;margin:0 auto 12px;}
+.steps-ring svg{transform:rotate(-90deg);}
+.steps-ring .ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+/* AI MACRO */
+.macro-box{background:rgba(255,255,255,0.04);border:0.5px solid var(--aur-border);border-radius:14px;padding:12px;text-align:center;}
+/* SECTION LABEL */
+.sl{font-size:10px;color:var(--aur-muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;}
+/* SLEEP BAR */
+.sbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+/* AUTH TABS */
+.auth-tab{flex:1;padding:10px;text-align:center;font-size:13px;border-radius:10px;cursor:pointer;color:var(--aur-muted);transition:all .2s;}
+.auth-tab.active{background:rgba(255,255,255,0.08);color:#F0EDE8;}
+/* NOTIFY BADGE */
+.notif-dot{width:8px;height:8px;border-radius:50%;background:#F0997B;position:absolute;top:2px;right:2px;}
+/* QUICK CHIPS */
+.qchip{padding:7px 13px;border-radius:20px;background:rgba(255,255,255,0.06);border:0.5px solid var(--aur-border);font-size:12px;color:#F0EDE8;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.qchip:hover{background:rgba(255,255,255,0.1);}
+/* MEAL ROW */
+.mrow{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--aur-border);}
+.mrow:last-child{border-bottom:none;}
+.micon{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.delit{width:28px;height:28px;border-radius:9px;background:rgba(240,153,123,0.1);border:0.5px solid rgba(240,153,123,0.2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+/* SLEEP STATUS BUTTON */
+.sleep-btn{width:100%;padding:14px;border:none;border-radius:16px;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;}
+.sleep-start{background:rgba(167,139,250,0.15);border:0.5px solid rgba(167,139,250,0.3);color:#A78BFA;}
+.sleep-end{background:rgba(250,199,117,0.15);border:0.5px solid rgba(250,199,117,0.3);color:#FAC775;}
+.sleep-start:hover{background:rgba(167,139,250,0.25);}
+.sleep-end:hover{background:rgba(250,199,117,0.25);}
+/* WATER REMINDER */
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.shake{animation:shake .5s ease;}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="aurora-bg">
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+  </div>
+
+  <!-- ═══════════════════════════ TOAST ═══════════════════════════ -->
+  <div class="toast z1" id="toast">
+    <i class="ti ti-bell" id="toast-icon" style="font-size:18px;color:#2ECFB4;flex-shrink:0;margin-top:1px;"></i>
+    <div>
+      <div id="toast-title" style="font-size:13px;font-weight:600;margin-bottom:2px;"></div>
+      <div id="toast-body" style="font-size:12px;color:var(--aur-muted);"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ ONBOARDING ═══════════════════════════ -->
+  <div class="screen active" id="screen-onboard" style="justify-content:space-between;">
+    <div class="z1" style="padding:48px 28px 24px;display:flex;flex-direction:column;flex:1;">
+      <div style="text-align:center;margin-bottom:auto;padding-top:40px;">
+        <div style="width:72px;height:72px;border-radius:24px;background:linear-gradient(135deg,#7B5EA7,#2ECFB4);margin:0 auto 24px;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 32px rgba(46,207,180,0.2);">✦</div>
+        <div style="font-size:11px;letter-spacing:2px;color:var(--aur-teal);text-transform:uppercase;margin-bottom:12px;">Aurora</div>
+        <div id="ob-title" style="font-size:27px;font-weight:600;line-height:1.25;letter-spacing:-.5px;margin-bottom:12px;">Understand yourself<br>better every day.</div>
+        <div id="ob-sub" style="font-size:15px;color:var(--aur-muted);line-height:1.6;">Your personal health companion that learns, adapts, and grows with you.</div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:6px;margin:28px 0;" id="ob-dots">
+        <div class="ob-dot active"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div>
+      </div>
+    </div>
+    <div class="z1" style="padding:0 28px 36px;">
+      <button class="btn btn-p" onclick="nextOnboard()">Get started →</button>
+      <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--aur-muted);cursor:pointer;" onclick="showScreen('screen-auth')">Already have an account? Sign in</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ AUTH ═══════════════════════════ -->
+  <div class="screen" id="screen-auth">
+    <div class="scroll-content z1">
+      <div style="text-align:center;margin-bottom:28px;padding-top:8px;">
+        <div style="font-size:28px;margin-bottom:4px;">✦</div>
+        <div style="font-size:22px;font-weight:600;letter-spacing:-.3px;" id="auth-heading">Welcome back</div>
+        <div style="font-size:13px;color:var(--aur-muted);margin-top:4px;" id="auth-sub">Sign in to continue your health journey</div>
+      </div>
+      <div style="display:flex;background:rgba(255,255,255,0.04);border-radius:13px;padding:3px;margin-bottom:20px;">
+        <div class="auth-tab active" id="tab-login" onclick="switchAuth('login')">Sign in</div>
+        <div class="auth-tab" id="tab-signup" onclick="switchAuth('signup')">Sign up</div>
+      </div>
+      <div id="auth-name-row" style="display:none;margin-bottom:12px;">
+        <label class="flabel">Full name</label>
+        <input class="finput" type="text" id="auth-name" placeholder="Arjun Kumar">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="flabel">Email address</label>
+        <input class="finput" type="email" id="auth-email" placeholder="you@email.com">
+      </div>
+      <div style="margin-bottom:20px;">
+        <label class="flabel">Password</label>
+        <input class="finput" type="password" id="auth-password" placeholder="••••••••">
+      </div>
+      <button class="btn btn-p" id="auth-btn" onclick="doAuth()">Sign in →</button>
+      <div style="display:flex;align-items:center;gap:10px;margin:16px 0;">
+        <div style="flex:1;height:.5px;background:var(--aur-border);"></div>
+        <div style="font-size:12px;color:var(--aur-muted);">or continue with</div>
+        <div style="flex:1;height:.5px;background:var(--aur-border);"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <button class="btn btn-s" style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;" onclick="socialAuth('Google')">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Google
+        </button>
+        <button class="btn btn-s" style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;" onclick="socialAuth('Apple')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#F0EDE8"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          Apple
+        </button>
+      </div>
+      <div id="auth-error" style="display:none;background:rgba(240,153,123,0.1);border:0.5px solid rgba(240,153,123,0.25);border-radius:12px;padding:10px 14px;font-size:13px;color:#F0997B;margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ GOALS ONBOARD ═══════════════════════════ -->
+  <div class="screen" id="screen-goals">
+    <div class="scroll-content z1">
+      <div style="margin-bottom:8px;font-size:11px;letter-spacing:1.5px;color:var(--aur-teal);text-transform:uppercase;">Almost there</div>
+      <div style="font-size:24px;font-weight:600;margin-bottom:6px;letter-spacing:-.3px;">What are your goals?</div>
+      <div style="font-size:14px;color:var(--aur-muted);margin-bottom:20px;">Select all that apply to personalize your experience.</div>
+      <div class="ob-opt sel" onclick="toggleGoal(this)"><div class="opt-check" style="background:var(--aur-teal);border-color:var(--aur-teal);">✓</div><div><div style="font-size:14px;font-weight:500;">Improve hydration</div><div style="font-size:12px;color:var(--aur-muted);">Build daily water habits</div></div></div>
+      <div class="ob-opt" onclick="toggleGoal(this)"><div class="opt-check"></div><div><div style="font-size:14px;font-weight:500;">Sleep better</div><div style="font-size:12px;color:var(--aur-muted);">Optimize sleep patterns</div></div></div>
+      <div class="ob-opt sel" onclick="toggleGoal(this)"><div class="opt-check" style="background:var(--aur-teal);border-color:var(--aur-teal);">✓</div><div><div style="font-size:14px;font-weight:500;">Build better habits</div><div style="font-size:12px;color:var(--aur-muted);">Stay consistent every day</div></div></div>
+      <div class="ob-opt" onclick="toggleGoal(this)"><div class="opt-check"></div><div><div style="font-size:14px;font-weight:500;">Eat healthier</div><div style="font-size:12px;color:var(--aur-muted);">Track nutrition & awareness</div></div></div>
+      <div class="ob-opt" onclick="toggleGoal(this)"><div class="opt-check"></div><div><div style="font-size:14px;font-weight:500;">Improve energy</div><div style="font-size:12px;color:var(--aur-muted);">Feel your best daily</div></div></div>
+      <div style="margin-top:8px;"><button class="btn btn-p" onclick="finishOnboard()">Start my journey →</button></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ DASHBOARD ═══════════════════════════ -->
+  <div class="screen" id="screen-main">
+    <div class="scroll-content z1">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div>
+          <div style="font-size:12px;color:var(--aur-muted);" id="dash-greeting">Good morning,</div>
+          <div style="font-size:22px;font-weight:600;letter-spacing:-.3px;" id="dash-name">— ✦</div>
+        </div>
+        <div style="position:relative;">
+          <div class="avatar" id="dash-avatar" onclick="showScreen('screen-profile')">–</div>
+        </div>
+      </div>
+      <!-- Insight -->
+      <div class="card card-h">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <i class="ti ti-sparkles" style="color:var(--aur-soft);font-size:16px;"></i>
+          <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--aur-soft);">Daily insight</div>
+        </div>
+        <div style="font-size:14px;line-height:1.6;" id="dash-insight">Aurora is analyzing your health data…</div>
+        <div style="margin-top:10px;font-size:12px;color:var(--aur-teal);cursor:pointer;" onclick="navTo('screen-ai')">Ask Aurora ↗</div>
+      </div>
+      <!-- Water + Sleep -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div class="card" style="cursor:pointer;" onclick="navTo('screen-hydration')">
+          <div style="font-size:10px;color:var(--aur-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Hydration</div>
+          <div style="font-size:24px;font-weight:600;color:var(--aur-teal);" id="dash-water-num">0.0L</div>
+          <div style="font-size:11px;color:var(--aur-muted);margin-bottom:8px;" id="dash-water-sub">of 2.5L goal</div>
+          <div class="ptrack"><div class="pfill" id="dash-water-bar" style="background:var(--aur-teal);width:0%"></div></div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="navTo('screen-sleep')">
+          <div style="font-size:10px;color:var(--aur-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Sleep</div>
+          <div style="font-size:24px;font-weight:600;color:var(--aur-soft);" id="dash-sleep-num">—</div>
+          <div style="font-size:11px;color:var(--aur-muted);margin-bottom:8px;" id="dash-sleep-sub">tap to track</div>
+          <div class="ptrack"><div class="pfill" id="dash-sleep-bar" style="background:var(--aur-soft);width:0%"></div></div>
+        </div>
+      </div>
+      <!-- Steps + Nutrition -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div class="card" style="cursor:pointer;" onclick="navTo('screen-steps')">
+          <div style="font-size:10px;color:var(--aur-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Steps</div>
+          <div style="font-size:24px;font-weight:600;color:#FAC775;" id="dash-steps-num">0</div>
+          <div style="font-size:11px;color:var(--aur-muted);margin-bottom:8px;">of 10,000 goal</div>
+          <div class="ptrack"><div class="pfill" id="dash-steps-bar" style="background:#FAC775;width:0%"></div></div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="navTo('screen-nutrition')">
+          <div style="font-size:10px;color:var(--aur-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Nutrition</div>
+          <div style="font-size:24px;font-weight:600;color:#F0997B;" id="dash-kcal-num">0</div>
+          <div style="font-size:11px;color:var(--aur-muted);" id="dash-kcal-sub">kcal today</div>
+        </div>
+      </div>
+      <!-- Habits -->
+      <div class="card" style="cursor:pointer;margin-bottom:12px;" onclick="navTo('screen-habits')">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-size:10px;color:var(--aur-muted);letter-spacing:1px;text-transform:uppercase;">Today's habits</div>
+          <div class="pill pt" id="dash-habit-pill">0 / 0</div>
+        </div>
+        <div class="ptrack"><div class="pfill" id="dash-habit-bar" style="background:var(--aur-teal);width:0%"></div></div>
+      </div>
+      <!-- Streak -->
+      <div class="card card-h">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div><div style="font-size:18px;font-weight:600;color:#F0997B;" id="dash-streak">0 🔥</div><div style="font-size:12px;color:var(--aur-muted);">day streak</div></div>
+          <div style="text-align:right;font-size:12px;color:var(--aur-muted);">Best: <span id="dash-best-streak" style="color:#F0EDE8;">0</span> days</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="ni active" onclick="navTo('screen-main')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni" onclick="navTo('screen-hydration')"><i class="ti ti-droplet"></i><span>Water</span></div>
+      <div class="ni" onclick="navTo('screen-ai')"><i class="ti ti-microphone"></i><span>Aurora</span></div>
+      <div class="ni" onclick="navTo('screen-nutrition')"><i class="ti ti-salad"></i><span>Food</span></div>
+      <div class="ni" onclick="navTo('screen-sleep')"><i class="ti ti-moon"></i><span>Sleep</span></div>
+    </nav>
+  </div>
+
+  <!-- ═══════════════════════════ HYDRATION ═══════════════════════════ -->
+  <div class="screen" id="screen-hydration">
+    <div class="scroll-content z1">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <button class="icon-btn" onclick="navTo('screen-main')"><i class="ti ti-arrow-left" style="font-size:18px;color:#F0EDE8;"></i></button>
+        <div style="font-size:20px;font-weight:600;">Hydration</div>
+        <div class="pill pt" style="margin-left:auto;" id="water-pct-pill">0%</div>
+      </div>
+      <!-- Bottle + stats -->
+      <div style="display:flex;align-items:center;gap:24px;margin-bottom:20px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <div style="width:16px;height:20px;border:2px solid rgba(46,207,180,0.4);border-radius:3px 3px 0 0;background:rgba(46,207,180,0.05);"></div>
+          <div class="bottle-outer">
+            <div class="bottle-fill" id="bottle-fill" style="height:0%"><div class="wave"></div></div>
+          </div>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:38px;font-weight:600;color:var(--aur-teal);letter-spacing:-1px;" id="water-display">0.0<span style="font-size:18px;font-weight:400;">L</span></div>
+          <div style="font-size:13px;color:var(--aur-muted);margin-bottom:12px;" id="water-remain-text">Add your first drink!</div>
+          <div class="ptrack"><div class="pfill" id="water-bar-full" style="background:var(--aur-teal);width:0%;"></div></div>
+          <div style="font-size:11px;color:var(--aur-muted);margin-top:6px;">Daily goal: 2,500ml</div>
+        </div>
+      </div>
+      <!-- Quick add -->
+      <div class="card">
+        <div class="sl">Quick add</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <button class="btn btn-s" style="padding:12px;font-size:13px;border-radius:12px;" onclick="addWater(150)">+ 150ml · Cup</button>
+          <button class="btn btn-s" style="padding:12px;font-size:13px;border-radius:12px;" onclick="addWater(250)">+ 250ml · Glass</button>
+          <button class="btn btn-s" style="padding:12px;font-size:13px;border-radius:12px;" onclick="addWater(350)">+ 350ml · Mug</button>
+          <button class="btn btn-s" style="padding:12px;font-size:13px;border-radius:12px;" onclick="addWater(500)">+ 500ml · Bottle</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input class="finput" type="number" id="custom-water-input" placeholder="Custom ml" style="flex:1;" min="50" max="2000">
+          <button class="btn btn-p" style="width:auto;padding:12px 18px;" onclick="addCustomWater()">Add</button>
+        </div>
+      </div>
+      <!-- Reminder settings -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><div style="font-size:14px;font-weight:500;">Hydration reminders</div><div style="font-size:12px;color:var(--aur-muted);" id="remind-status">Every 90 minutes</div></div>
+          <div id="remind-toggle" onclick="toggleWaterReminder()" style="width:44px;height:26px;border-radius:13px;background:var(--aur-teal);cursor:pointer;position:relative;transition:background .2s;">
+            <div style="position:absolute;width:20px;height:20px;border-radius:50%;background:white;top:3px;transition:left .2s;" id="remind-knob" style="left:20px;"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Log -->
+      <div class="card">
+        <div class="sl">Today's log</div>
+        <div id="water-log"><div style="font-size:13px;color:var(--aur-muted);text-align:center;padding:12px 0;">No entries yet — add your first drink!</div></div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="ni" onclick="navTo('screen-main')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni active" onclick="navTo('screen-hydration')"><i class="ti ti-droplet"></i><span>Water</span></div>
+      <div class="ni" onclick="navTo('screen-ai')"><i class="ti ti-microphone"></i><span>Aurora</span></div>
+      <div class="ni" onclick="navTo('screen-nutrition')"><i class="ti ti-salad"></i><span>Food</span></div>
+      <div class="ni" onclick="navTo('screen-sleep')"><i class="ti ti-moon"></i><span>Sleep</span></div>
+    </nav>
+  </div>
+
+  <!-- ═══════════════════════════ SLEEP ═══════════════════════════ -->
+  <div class="screen" id="screen-sleep">
+    <div class="scroll-content z1">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <button class="icon-btn" onclick="navTo('screen-main')"><i class="ti ti-arrow-left" style="font-size:18px;color:#F0EDE8;"></i></button>
+        <div style="font-size:20px;font-weight:600;">Sleep</div>
+      </div>
+      <!-- Live sleep status -->
+      <div id="sleep-status-card" class="sleep-status sleep-inactive">
+        <i class="ti ti-moon" style="font-size:20px;color:var(--aur-soft);flex-shrink:0;"></i>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:500;" id="sleep-status-text">Sleep tracking inactive</div>
+          <div style="font-size:12px;color:var(--aur-muted);" id="sleep-timer-text">Say "good night" or tap Start Sleep</div>
+        </div>
+        <div class="pill pt" id="sleep-live-pill" style="display:none;">LIVE</div>
+      </div>
+      <button id="sleep-action-btn" class="sleep-btn sleep-start" onclick="toggleSleep()" style="margin-bottom:12px;">🌙 Start sleep tracking</button>
+      <!-- Stats -->
+      <div class="card card-h" style="margin-bottom:12px;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <div style="text-align:center;"><div style="font-size:10px;color:var(--aur-muted);margin-bottom:4px;">Last night</div><div style="font-size:19px;font-weight:600;color:var(--aur-soft);" id="sleep-last">—</div></div>
+          <div style="text-align:center;border-left:.5px solid var(--aur-border);border-right:.5px solid var(--aur-border)"><div style="font-size:10px;color:var(--aur-muted);margin-bottom:4px;">Weekly avg</div><div style="font-size:19px;font-weight:600;" id="sleep-avg">—</div></div>
+          <div style="text-align:center;"><div style="font-size:10px;color:var(--aur-muted);margin-bottom:4px;">Quality</div><div style="font-size:19px;font-weight:600;color:var(--aur-teal);" id="sleep-quality">—</div></div>
+        </div>
+      </div>
+      <!-- Sleep alert -->
+      <div id="sleep-alert" style="display:none;background:rgba(250,199,117,0.1);border:.5px solid rgba(250,199,117,0.25);border-radius:14px;padding:12px 14px;display:none;align-items:flex-start;gap:10px;margin-bottom:12px;">
+        <i class="ti ti-alert-triangle" style="font-size:18px;color:#FAC775;flex-shrink:0;"></i>
+        <div style="font-size:13px;line-height:1.5;" id="sleep-alert-text"></div>
+      </div>
+      <!-- Week chart -->
+      <div class="card" style="margin-bottom:12px;">
+        <div class="sl">This week</div>
+        <div id="sleep-week-bars"></div>
+      </div>
+      <!-- Bedtime reminder -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-size:14px;font-weight:500;">Bedtime reminder</div>
+          <div class="pill pp">10:30 PM</div>
+        </div>
+        <div style="font-size:12px;color:var(--aur-muted);">Aurora will remind you 30 min before your bedtime goal.</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="ni" onclick="navTo('screen-main')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni" onclick="navTo('screen-hydration')"><i class="ti ti-droplet"></i><span>Water</span></div>
+      <div class="ni" onclick="navTo('screen-ai')"><i class="ti ti-microphone"></i><span>Aurora</span></div>
+      <div class="ni" onclick="navTo('screen-nutrition')"><i class="ti ti-salad"></i><span>Food</span></div>
+      <div class="ni active" onclick="navTo('screen-sleep')"><i class="ti ti-moon"></i><span>Sleep</span></div>
+    </nav>
+  </div>
+
+  <!-- ═══════════════════════════ STEPS ═══════════════════════════ -->
+  <div class="screen" id="screen-steps">
+    <div class="scroll-content z1">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <button class="icon-btn" onclick="navTo('screen-main')"><i class="ti ti-arrow-left" style="font-size:18px;color:#F0EDE8;"></i></button>
+        <div style="font-size:20px;font-weight:600;">Steps</div>
+        <div class="pill pa" style="margin-left:auto;" id="steps-pct-pill">0%</div>
+      </div>
+      <!-- Ring -->
+      <div style="text-align:center;margin-bottom:20px;">
+        <div class="steps-ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10"/>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#FAC775" stroke-width="10"
+              stroke-dasharray="314" id="steps-ring-arc" stroke-dashoffset="314"
+              stroke-linecap="round" style="transition:stroke-dashoffset .8s ease;"/>
+          </svg>
+          <div class="ring-label">
+            <div style="font-size:22px;font-weight:700;color:#FAC775;" id="steps-big">0</div>
+            <div style="font-size:10px;color:var(--aur-muted);">steps</div>
+          </div>
+        </div>
+        <div style="font-size:13px;color:var(--aur-muted);" id="steps-sub-text">0 steps to reach your 10,000 goal</div>
+      </div>
+      <!-- Add steps -->
+      <div class="card">
+        <div class="sl">Log steps</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <button class="btn btn-s" style="padding:12px;font-size:13px;border-radius:12px;" onclick="addSteps(500)">+ 500 steps</button>
+          <button class="btn btn-s" style="padding:12px;font-size:13px;border-radius:12px;" onclick="addSteps(1000)">+ 1,000 steps</button>
+          <button class="btn btn-s" style="padding:12px;font-size:13px;border-radius:12px;" onclick="addSteps(2000)">+ 2,000 steps</button>
+          <button class="btn btn-s" style="padding:12px;font-size:13px;border-radius:12px;" onclick="addSteps(5000)">+ 5,000 steps</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input class="finput" type="number" id="custom-steps-input" placeholder="Custom steps" style="flex:1;">
+          <button class="btn btn-p" style="width:auto;padding:12px 18px;" onclick="addCustomSteps()">Add</button>
+        </div>
+      </div>
+      <!-- Stats -->
+      <div class="card card-h">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+          <div><div style="font-size:10px;color:var(--aur-muted);margin-bottom:4px;">Distance</div><div style="font-size:17px;font-weight:600;color:#FAC775;" id="steps-distance">0.0 km</div></div>
+          <div style="border-left:.5px solid var(--aur-border);border-right:.5px solid var(--aur-border)"><div style="font-size:10px;color:var(--aur-muted);margin-bottom:4px;">Calories</div><div style="font-size:17px;font-weight:600;color:#F0997B;" id="steps-cal">0</div></div>
+          <div><div style="font-size:10px;color:var(--aur-muted);margin-bottom:4px;">Active min</div><div style="font-size:17px;font-weight:600;color:var(--aur-teal);" id="steps-active">0</div></div>
+        </div>
+      </div>
+      <div style="background:rgba(123,94,167,0.1);border:.5px solid rgba(123,94,167,0.2);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;">
+        <i class="ti ti-sparkles" style="color:var(--aur-soft);font-size:18px;flex-shrink:0;"></i>
+        <div style="font-size:13px;line-height:1.5;" id="steps-insight">Start logging steps to get personalized activity insights.</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="ni" onclick="navTo('screen-main')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni" onclick="navTo('screen-hydration')"><i class="ti ti-droplet"></i><span>Water</span></div>
+      <div class="ni" onclick="navTo('screen-ai')"><i class="ti ti-microphone"></i><span>Aurora</span></div>
+      <div class="ni" onclick="navTo('screen-nutrition')"><i class="ti ti-salad"></i><span>Food</span></div>
+      <div class="ni" onclick="navTo('screen-sleep')"><i class="ti ti-moon"></i><span>Sleep</span></div>
+    </nav>
+  </div>
+
+  <!-- ═══════════════════════════ NUTRITION ═══════════════════════════ -->
+  <div class="screen" id="screen-nutrition">
+    <div class="scroll-content z1">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <button class="icon-btn" onclick="navTo('screen-main')"><i class="ti ti-arrow-left" style="font-size:18px;color:#F0EDE8;"></i></button>
+        <div style="font-size:20px;font-weight:600;">Nutrition</div>
+        <div style="margin-left:auto;"><span class="pill pa" id="nut-kcal-pill">0 kcal</span></div>
+      </div>
+      <!-- Summary -->
+      <div class="card card-h" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+          <div>
+            <div style="font-size:36px;font-weight:600;color:#FAC775;letter-spacing:-1px;" id="nut-total-kcal">0</div>
+            <div style="font-size:12px;color:var(--aur-muted);">of <span id="nut-goal-display">2,000</span> kcal goal</div>
+          </div>
+          <button onclick="openGoalModal()" style="background:rgba(255,255,255,0.06);border:.5px solid var(--aur-border);border-radius:10px;padding:5px 10px;color:var(--aur-muted);font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;margin-top:4px;">
+            <i class="ti ti-edit" style="font-size:13px;"></i> Goal
+          </button>
+        </div>
+        <div class="ptrack" style="margin-bottom:14px;"><div class="pfill" id="nut-kcal-bar" style="background:#FAC775;width:0%;"></div></div>
+        <div style="display:flex;">
+          <div style="flex:1;text-align:center;"><div style="font-size:10px;color:var(--aur-muted);margin-bottom:2px;">Protein</div><div style="font-size:17px;font-weight:600;color:#9FE1CB;" id="nut-protein">0g</div><div style="height:3px;border-radius:2px;background:#9FE1CB;margin-top:4px;" id="nut-protein-bar"></div></div>
+          <div style="width:.5px;background:var(--aur-border);margin:0 4px;"></div>
+          <div style="flex:1;text-align:center;"><div style="font-size:10px;color:var(--aur-muted);margin-bottom:2px;">Carbs</div><div style="font-size:17px;font-weight:600;color:#FAC775;" id="nut-carbs">0g</div><div style="height:3px;border-radius:2px;background:#FAC775;margin-top:4px;" id="nut-carbs-bar"></div></div>
+          <div style="width:.5px;background:var(--aur-border);margin:0 4px;"></div>
+          <div style="flex:1;text-align:center;"><div style="font-size:10px;color:var(--aur-muted);margin-bottom:2px;">Fat</div><div style="font-size:17px;font-weight:600;color:#F0997B;" id="nut-fat">0g</div><div style="height:3px;border-radius:2px;background:#F0997B;margin-top:4px;" id="nut-fat-bar"></div></div>
+        </div>
+      </div>
+      <!-- Suggestions -->
+      <div class="card" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="sl" style="margin:0;">AI suggestions</div>
+          <button onclick="loadSuggestions()" style="background:rgba(46,207,180,0.1);border:.5px solid rgba(46,207,180,0.25);border-radius:9px;padding:5px 10px;color:var(--aur-teal);font-size:11px;cursor:pointer;">Refresh ↺</button>
+        </div>
+        <div id="food-suggestions" style="display:flex;gap:6px;flex-wrap:wrap;">
+          <div style="font-size:12px;color:var(--aur-muted);">Tap Refresh to get AI meal suggestions…</div>
+        </div>
+      </div>
+      <!-- Meals -->
+      <div class="card" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div class="sl" style="margin:0;">Today's meals</div>
+          <button onclick="openAddMealModal()" style="background:rgba(46,207,180,0.1);border:.5px solid rgba(46,207,180,0.25);border-radius:10px;padding:6px 12px;color:var(--aur-teal);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;">
+            <i class="ti ti-plus" style="font-size:14px;"></i> Log meal
+          </button>
+        </div>
+        <div id="meals-list"></div>
+        <div id="meals-empty" style="text-align:center;padding:16px 0;font-size:13px;color:var(--aur-muted);">No meals logged yet.</div>
+      </div>
+      <!-- Insight -->
+      <div style="background:rgba(123,94,167,0.1);border:.5px solid rgba(123,94,167,0.2);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;">
+        <i class="ti ti-sparkles" style="color:var(--aur-soft);font-size:18px;flex-shrink:0;"></i>
+        <div style="font-size:13px;line-height:1.5;" id="nut-insight">Start logging meals for personalized insights.</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="ni" onclick="navTo('screen-main')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni" onclick="navTo('screen-hydration')"><i class="ti ti-droplet"></i><span>Water</span></div>
+      <div class="ni" onclick="navTo('screen-ai')"><i class="ti ti-microphone"></i><span>Aurora</span></div>
+      <div class="ni active" onclick="navTo('screen-nutrition')"><i class="ti ti-salad"></i><span>Food</span></div>
+      <div class="ni" onclick="navTo('screen-sleep')"><i class="ti ti-moon"></i><span>Sleep</span></div>
+    </nav>
+  </div>
+
+  <!-- ═══════════════════════════ HABITS ═══════════════════════════ -->
+  <div class="screen" id="screen-habits">
+    <div class="scroll-content z1">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <button class="icon-btn" onclick="navTo('screen-main')"><i class="ti ti-arrow-left" style="font-size:18px;color:#F0EDE8;"></i></button>
+        <div style="font-size:20px;font-weight:600;">Habits</div>
+        <div class="pill pt" style="margin-left:auto;" id="habits-pill">0 / 0</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;text-align:center;">
+        <div class="card" style="padding:12px;"><div style="font-size:10px;color:var(--aur-muted);margin-bottom:4px;">Streak</div><div style="font-size:22px;font-weight:600;color:#F0997B;" id="hab-streak">0 🔥</div></div>
+        <div class="card" style="padding:12px;"><div style="font-size:10px;color:var(--aur-muted);margin-bottom:4px;">This week</div><div style="font-size:22px;font-weight:600;color:var(--aur-teal);" id="hab-week">0%</div></div>
+        <div class="card" style="padding:12px;"><div style="font-size:10px;color:var(--aur-muted);margin-bottom:4px;">Best</div><div style="font-size:22px;font-weight:600;" id="hab-best">0</div></div>
+      </div>
+      <div class="card">
+        <div class="sl">Today</div>
+        <div id="habits-list">
+          <div class="habit-row" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--aur-border);">
+            <div class="hcheck done" onclick="toggleHabit(this)"><i class="ti ti-check" style="font-size:13px;color:#0A0E1A;"></i></div>
+            <div style="flex:1;"><div style="font-size:14px;">Morning meditation</div><div style="font-size:11px;color:var(--aur-muted);">10 min · 7:00 AM</div></div>
+            <div class="pill pt">Done</div>
+          </div>
+          <div class="habit-row" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--aur-border);">
+            <div class="hcheck done" onclick="toggleHabit(this)"><i class="ti ti-check" style="font-size:13px;color:#0A0E1A;"></i></div>
+            <div style="flex:1;"><div style="font-size:14px;">Reading</div><div style="font-size:11px;color:var(--aur-muted);">20 min · Morning</div></div>
+            <div class="pill pt">Done</div>
+          </div>
+          <div class="habit-row" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--aur-border);">
+            <div class="hcheck" onclick="toggleHabit(this)"></div>
+            <div style="flex:1;"><div style="font-size:14px;">Evening walk</div><div style="font-size:11px;color:var(--aur-muted);">30 min · Evening</div></div>
+            <div class="pill" style="background:rgba(255,255,255,0.06);color:var(--aur-muted);">Pending</div>
+          </div>
+          <div class="habit-row" style="display:flex;align-items:center;gap:12px;padding:10px 0;">
+            <div class="hcheck" onclick="toggleHabit(this)"></div>
+            <div style="flex:1;"><div style="font-size:14px;">Journaling</div><div style="font-size:11px;color:var(--aur-muted);">10 min · Bedtime</div></div>
+            <div class="pill" style="background:rgba(255,255,255,0.06);color:var(--aur-muted);">Pending</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="ni" onclick="navTo('screen-main')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni" onclick="navTo('screen-hydration')"><i class="ti ti-droplet"></i><span>Water</span></div>
+      <div class="ni" onclick="navTo('screen-ai')"><i class="ti ti-microphone"></i><span>Aurora</span></div>
+      <div class="ni" onclick="navTo('screen-nutrition')"><i class="ti ti-salad"></i><span>Food</span></div>
+      <div class="ni" onclick="navTo('screen-sleep')"><i class="ti ti-moon"></i><span>Sleep</span></div>
+    </nav>
+  </div>
+
+  <!-- ═══════════════════════════ AI COMPANION ═══════════════════════════ -->
+  <div class="screen" id="screen-ai" style="flex-direction:column;">
+    <div class="z1" style="padding:52px 20px 12px;display:flex;align-items:center;gap:12px;">
+      <button class="icon-btn" onclick="navTo('screen-main')"><i class="ti ti-arrow-left" style="font-size:18px;color:#F0EDE8;"></i></button>
+      <div><div style="font-size:18px;font-weight:600;">Aurora AI</div><div style="font-size:11px;color:var(--aur-teal);">● Your health companion</div></div>
+    </div>
+    <div style="flex:1;padding:0 20px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;position:relative;z-index:1;" id="chat-container">
+      <div class="cbubble bai" id="ai-welcome">Hey! 👋 I'm Aurora. I can track your water intake, log meals, track sleep, and answer health questions. How can I help you today?</div>
+    </div>
+    <div class="z1" style="padding:12px 20px 14px;background:rgba(10,14,26,0.92);backdrop-filter:blur(10px);">
+      <div style="display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px;">
+        <div class="qchip" onclick="sendQuick('How am I doing today?')">How am I doing?</div>
+        <div class="qchip" onclick="sendQuick('I drank 500ml of water')">Log 500ml</div>
+        <div class="qchip" onclick="sendQuick('Good night')">😴 Good night</div>
+        <div class="qchip" onclick="sendQuick('Good morning')">☀️ Good morning</div>
+        <div class="qchip" onclick="sendQuick('What should I eat for lunch?')">Meal ideas</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="text" id="chat-input" placeholder="Ask or tell Aurora anything…" style="flex:1;background:rgba(255,255,255,0.06);border:.5px solid rgba(46,207,180,0.3);border-radius:22px;padding:11px 16px;color:#F0EDE8;font-size:13px;outline:none;" onkeydown="if(event.key==='Enter')sendChat()">
+        <div class="pulse-ring" onclick="toggleVoice()" id="voice-btn"><i class="ti ti-microphone" style="font-size:20px;color:var(--aur-teal);" id="mic-icon"></i></div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="ni" onclick="navTo('screen-main')"><i class="ti ti-home"></i><span>Home</span></div>
+      <div class="ni" onclick="navTo('screen-hydration')"><i class="ti ti-droplet"></i><span>Water</span></div>
+      <div class="ni active" onclick="navTo('screen-ai')"><i class="ti ti-microphone"></i><span>Aurora</span></div>
+      <div class="ni" onclick="navTo('screen-nutrition')"><i class="ti ti-salad"></i><span>Food</span></div>
+      <div class="ni" onclick="navTo('screen-sleep')"><i class="ti ti-moon"></i><span>Sleep</span></div>
+    </nav>
+  </div>
+
+  <!-- ═══════════════════════════ PROFILE ═══════════════════════════ -->
+  <div class="screen" id="screen-profile">
+    <div class="scroll-content z1">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <button class="icon-btn" onclick="navTo('screen-main')"><i class="ti ti-arrow-left" style="font-size:18px;color:#F0EDE8;"></i></button>
+        <div style="font-size:20px;font-weight:600;">Profile</div>
+      </div>
+      <div style="text-align:center;margin-bottom:20px;">
+        <div class="avatar" style="width:72px;height:72px;border-radius:22px;font-size:22px;margin:0 auto 12px;" id="profile-avatar-big">–</div>
+        <div style="font-size:18px;font-weight:600;" id="profile-name-display">—</div>
+        <div style="font-size:13px;color:var(--aur-muted);" id="profile-email-display">—</div>
+      </div>
+      <div class="card">
+        <div class="sl">Account</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:14px;">Water goal</div><div style="font-size:13px;color:var(--aur-teal);">2,500 ml / day</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:14px;">Calorie goal</div><div style="font-size:13px;color:var(--aur-amber);">2,000 kcal / day</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:14px;">Step goal</div><div style="font-size:13px;color:#FAC775;">10,000 / day</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:14px;">Sleep goal</div><div style="font-size:13px;color:var(--aur-soft);">8 hours / night</div></div>
+        </div>
+      </div>
+      <button class="btn btn-s" style="margin-top:8px;" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODAL: ADD MEAL ═══════════ -->
+  <div class="modal" id="modal-meal">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+      <button class="icon-btn" onclick="closeModal('modal-meal')"><i class="ti ti-x" style="font-size:18px;color:#F0EDE8;"></i></button>
+      <div><div style="font-size:18px;font-weight:600;">Log a meal</div><div style="font-size:11px;color:var(--aur-teal);">AI calculates macros automatically ✦</div></div>
+    </div>
+    <div style="flex:1;overflow-y:auto;">
+      <div style="margin-bottom:12px;"><label class="flabel">Meal type</label><select class="finput" id="meal-type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div>
+      <div style="margin-bottom:8px;"><label class="flabel">What did you eat?</label><textarea class="finput" id="meal-desc" placeholder="e.g. 2 rotis, dal tadka, sabzi with paneer, glass of lassi"></textarea></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+        <div class="qchip" onclick="setMealDesc('2 rotis, dal tadka, sabzi, rice')">Dal + rice</div>
+        <div class="qchip" onclick="setMealDesc('Oats with banana and milk, black coffee')">Oats bowl</div>
+        <div class="qchip" onclick="setMealDesc('Paneer bhurji 150g with 2 rotis')">Paneer roti</div>
+        <div class="qchip" onclick="setMealDesc('Chicken breast 150g, salad, brown rice')">Chicken rice</div>
+        <div class="qchip" onclick="setMealDesc('Handful almonds, 1 banana, chai')">Snack</div>
+      </div>
+      <!-- AI thinking -->
+      <div id="meal-ai-loading" style="display:none;background:rgba(46,207,180,0.07);border:.5px solid rgba(46,207,180,0.2);border-radius:14px;padding:12px 14px;display:none;align-items:center;gap:8px;margin-bottom:12px;">
+        <span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>
+        <span style="font-size:13px;color:var(--aur-teal);">Calculating macros with AI…</span>
+      </div>
+      <!-- Preview -->
+      <div id="meal-preview" style="display:none;">
+        <div style="background:rgba(46,207,180,0.08);border:.5px solid rgba(46,207,180,0.2);border-radius:12px;padding:10px 14px;font-size:12px;color:var(--aur-teal);display:flex;align-items:center;gap:6px;margin-bottom:12px;"><i class="ti ti-check" style="font-size:15px;"></i> Macros calculated — edit if needed</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <div class="macro-box"><div style="font-size:10px;color:var(--aur-muted);">Calories</div><div style="font-size:22px;font-weight:600;color:#FAC775;" id="prev-kcal">—</div><div style="font-size:10px;color:var(--aur-muted);">kcal</div></div>
+          <div class="macro-box"><div style="font-size:10px;color:var(--aur-muted);">Protein</div><div style="font-size:22px;font-weight:600;color:#9FE1CB;" id="prev-protein">—</div><div style="font-size:10px;color:var(--aur-muted);">grams</div></div>
+          <div class="macro-box"><div style="font-size:10px;color:var(--aur-muted);">Carbs</div><div style="font-size:22px;font-weight:600;color:#FAC775;" id="prev-carbs">—</div><div style="font-size:10px;color:var(--aur-muted);">grams</div></div>
+          <div class="macro-box"><div style="font-size:10px;color:var(--aur-muted);">Fat</div><div style="font-size:22px;font-weight:600;color:#F0997B;" id="prev-fat">—</div><div style="font-size:10px;color:var(--aur-muted);">grams</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div><label class="flabel">Calories</label><input class="finput" type="number" id="edit-kcal"></div>
+          <div><label class="flabel">Protein (g)</label><input class="finput" type="number" id="edit-protein"></div>
+          <div><label class="flabel">Carbs (g)</label><input class="finput" type="number" id="edit-carbs"></div>
+          <div><label class="flabel">Fat (g)</label><input class="finput" type="number" id="edit-fat"></div>
+        </div>
+      </div>
+      <div id="meal-error" style="display:none;background:rgba(240,153,123,0.1);border:.5px solid rgba(240,153,123,0.25);border-radius:12px;padding:10px 14px;font-size:13px;color:#F0997B;margin-top:8px;"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn btn-s" onclick="closeModal('modal-meal')" style="flex:1;">Cancel</button>
+      <button class="btn btn-p" id="calc-btn" onclick="calcMacros()" style="flex:2;"><i class="ti ti-wand"></i> Calculate macros</button>
+    </div>
+    <div id="save-btn-row" style="display:none;margin-top:8px;">
+      <button class="btn btn-p" onclick="saveMeal()"><i class="ti ti-check"></i> Add to today's log</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODAL: NUTRITION GOAL ═══════════ -->
+  <div class="modal" id="modal-goal">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+      <button class="icon-btn" onclick="closeModal('modal-goal')"><i class="ti ti-x" style="font-size:18px;color:#F0EDE8;"></i></button>
+      <div style="font-size:18px;font-weight:600;">Daily goals</div>
+    </div>
+    <div style="margin-bottom:12px;"><label class="flabel">Calorie goal (kcal)</label><input class="finput" type="number" id="g-kcal" placeholder="2000"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+      <div><label class="flabel">Protein (g)</label><input class="finput" type="number" id="g-protein" placeholder="120"></div>
+      <div><label class="flabel">Carbs (g)</label><input class="finput" type="number" id="g-carbs" placeholder="250"></div>
+    </div>
+    <div style="margin-bottom:16px;"><label class="flabel">Fat (g)</label><input class="finput" type="number" id="g-fat" placeholder="65"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-s" onclick="closeModal('modal-goal')" style="flex:1;">Cancel</button>
+      <button class="btn btn-p" onclick="saveGoal()" style="flex:2;">Save</button>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  STATE  (localStorage-backed)
+// ══════════════════════════════════════════════════════════
+const GEMINI_KEY = "AIzaSyCAr5Nri42dnAfBWgW4A4DCblI6dWIb3IY";
+
+function ls(k,def){const v=localStorage.getItem(k);return v!==null?JSON.parse(v):def;}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v));}
+
+let currentUser = ls('aur_user',null);
+let waterMl     = ls('aur_water',0);
+let meals       = ls('aur_meals',[]);
+let nutGoals    = ls('aur_nutgoals',{kcal:2000,protein:120,carbs:250,fat:65});
+let steps       = ls('aur_steps',0);
+let sleepLog    = ls('aur_sleep',{active:false,start:null,sessions:[]});
+let waterReminderOn = ls('aur_water_remind',true);
+let waterReminderInterval = null;
+
+// ══════════════════════════════════════════════════════════
+//  ONBOARDING
+// ══════════════════════════════════════════════════════════
+const obSteps=[
+  {t:"Understand yourself\nbetter every day.",s:"Your personal health companion that learns, adapts, and grows with you."},
+  {t:"Meet your personal\nhealth companion.",s:"Aurora tracks what matters and speaks your language — not medical jargon."},
+  {t:"Track hydration, sleep,\nhabits, and nutrition.",s:"All your health data in one beautiful, intelligent space."},
+  {t:"Receive personalized\ndaily insights.",s:"Aurora analyzes your patterns and tells you exactly what to focus on."},
+  {t:"Build healthier routines\nthrough consistency.",s:"Small daily actions compound into meaningful transformation."}
+];
+let obStep=0;
+function nextOnboard(){
+  obStep++;
+  if(obStep>=obSteps.length){showScreen('screen-auth');return;}
+  document.getElementById('ob-title').textContent=obSteps[obStep].t;
+  document.getElementById('ob-sub').textContent=obSteps[obStep].s;
+  document.querySelectorAll('.ob-dot').forEach((d,i)=>d.classList.toggle('active',i===obStep));
+}
+function toggleGoal(el){
+  el.classList.toggle('sel');
+  const c=el.querySelector('.opt-check');
+  if(el.classList.contains('sel')){c.style.background='var(--aur-teal)';c.style.borderColor='var(--aur-teal)';c.textContent='✓';}
+  else{c.style.background='';c.style.borderColor='';c.textContent='';}
+}
+function finishOnboard(){
+  if(currentUser){showScreen('screen-main');refreshDashboard();}
+  else{showScreen('screen-auth');}
+}
+
+// ══════════════════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════════════════
+let authMode='login';
+function switchAuth(mode){
+  authMode=mode;
+  document.getElementById('tab-login').classList.toggle('active',mode==='login');
+  document.getElementById('tab-signup').classList.toggle('active',mode==='signup');
+  document.getElementById('auth-name-row').style.display=mode==='signup'?'block':'none';
+  document.getElementById('auth-heading').textContent=mode==='login'?'Welcome back':'Create account';
+  document.getElementById('auth-sub').textContent=mode==='login'?'Sign in to continue your health journey':'Start your personalized health journey';
+  document.getElementById('auth-btn').textContent=mode==='login'?'Sign in →':'Sign up →';
+  document.getElementById('auth-error').style.display='none';
+}
+function doAuth(){
+  const email=document.getElementById('auth-email').value.trim();
+  const pass=document.getElementById('auth-password').value;
+  const errEl=document.getElementById('auth-error');
+  if(!email||!pass){errEl.textContent='Please fill in all fields.';errEl.style.display='block';return;}
+  if(!/\S+@\S+\.\S+/.test(email)){errEl.textContent='Please enter a valid email address.';errEl.style.display='block';return;}
+  if(pass.length<6){errEl.textContent='Password must be at least 6 characters.';errEl.style.display='block';return;}
+  if(authMode==='signup'){
+    const name=document.getElementById('auth-name').value.trim()||'User';
+    currentUser={name,email,initials:name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)};
+    lsSet('aur_user',currentUser);
+    showToast('Welcome to Aurora!','Your health journey starts now.','ti-sparkles');
+  } else {
+    const stored=ls('aur_user',null);
+    if(!stored||stored.email!==email){errEl.textContent='No account found with that email.';errEl.style.display='block';return;}
+    currentUser=stored;
+    showToast('Welcome back!',`Good to see you, ${currentUser.name}.`,'ti-sparkles');
+  }
+  errEl.style.display='none';
+  showScreen('screen-main');
+  refreshDashboard();
+  startReminders();
+}
+function socialAuth(provider){
+  currentUser={name:provider+' User',email:provider.toLowerCase()+'@aurora.app',initials:provider[0]};
+  lsSet('aur_user',currentUser);
+  showScreen('screen-main');
+  refreshDashboard();
+  startReminders();
+}
+function logout(){
+  currentUser=null;lsSet('aur_user',null);
+  showScreen('screen-auth');
+  stopWaterReminder();
+}
+
+// ══════════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function navTo(id){
+  showScreen(id);
+  // Refresh data on navigate
+  if(id==='screen-main')refreshDashboard();
+  if(id==='screen-hydration')refreshWater();
+  if(id==='screen-nutrition')refreshNutrition();
+  if(id==='screen-steps')refreshSteps();
+  if(id==='screen-sleep')refreshSleep();
+}
+
+// ══════════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════════
+let toastTimer=null;
+function showToast(title,body,icon='ti-bell',type=''){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-title').textContent=title;
+  document.getElementById('toast-body').textContent=body;
+  document.getElementById('toast-icon').className='ti '+icon+' ';
+  t.className='toast z1 show '+(type||'');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.classList.remove('show');},4500);
+}
+
+// ══════════════════════════════════════════════════════════
+//  DASHBOARD REFRESH
+// ══════════════════════════════════════════════════════════
+function refreshDashboard(){
+  const user=currentUser||{name:'—',initials:'–'};
+  const h=new Date().getHours();
+  const greet=h<12?'Good morning,':h<18?'Good afternoon,':'Good evening,';
+  document.getElementById('dash-greeting').textContent=greet;
+  document.getElementById('dash-name').textContent=user.name+' ✦';
+  document.getElementById('dash-avatar').textContent=user.initials;
+  document.getElementById('profile-avatar-big').textContent=user.initials;
+  document.getElementById('profile-name-display').textContent=user.name;
+  document.getElementById('profile-email-display').textContent=user.email||'';
+  // Water
+  const wp=Math.min(Math.round((waterMl/2500)*100),100);
+  document.getElementById('dash-water-num').textContent=(waterMl/1000).toFixed(1)+'L';
+  document.getElementById('dash-water-sub').textContent='of 2.5L goal · '+wp+'%';
+  document.getElementById('dash-water-bar').style.width=wp+'%';
+  // Steps
+  const sp=Math.min(Math.round((steps/10000)*100),100);
+  document.getElementById('dash-steps-num').textContent=steps.toLocaleString();
+  document.getElementById('dash-steps-bar').style.width=sp+'%';
+  // Nutrition
+  const tots=getMealTotals();
+  document.getElementById('dash-kcal-num').textContent=tots.kcal.toLocaleString();
+  document.getElementById('dash-kcal-sub').textContent=meals.length+' meal'+(meals.length!==1?'s':'')+' logged';
+  // Sleep
+  const sl=sleepLog;
+  if(sl.sessions.length>0){
+    const last=sl.sessions[sl.sessions.length-1];
+    const fmt=fmtDuration(last.duration);
+    document.getElementById('dash-sleep-num').textContent=fmt;
+    const sp2=Math.min(Math.round((last.duration/28800)*100),100);
+    document.getElementById('dash-sleep-bar').style.width=sp2+'%';
+    document.getElementById('dash-sleep-sub').textContent=last.duration>=28800?'Goal met ✓':'Below 8h goal';
+  } else if(sl.active){
+    document.getElementById('dash-sleep-num').textContent='Sleeping…';
+    document.getElementById('dash-sleep-sub').textContent='tracking active';
+  } else {
+    document.getElementById('dash-sleep-num').textContent='—';
+    document.getElementById('dash-sleep-sub').textContent='tap to track';
+  }
+  // Habits
+  const rows=document.querySelectorAll('#habits-list .habit-row');
+  const done=document.querySelectorAll('#habits-list .hcheck.done').length;
+  const total=rows.length;
+  document.getElementById('dash-habit-pill').textContent=done+' / '+total;
+  document.getElementById('dash-habit-bar').style.width=(total?Math.round((done/total)*100):0)+'%';
+  // Streak
+  document.getElementById('dash-streak').textContent='12 🔥';
+  document.getElementById('dash-best-streak').textContent='21';
+  // Insight
+  buildInsight(wp,tots,steps,sl);
+}
+
+function buildInsight(wp,tots,st,sl){
+  let msg='';
+  if(wp<40)msg='Your hydration is low — you\'ve only had '+(waterMl/1000).toFixed(1)+'L so far. Try to drink a glass every hour. 💧';
+  else if(sl.sessions.length>0&&sl.sessions[sl.sessions.length-1].duration<25200)msg='You got less than 7 hours last night. Prioritize rest tonight — even 30 extra minutes helps. 🌙';
+  else if(st<3000&&new Date().getHours()>14)msg='Only '+st.toLocaleString()+' steps so far. A 15-minute walk could add ~1,500 steps and boost your energy. 🚶';
+  else if(tots.protein<(nutGoals.protein*0.4))msg='Your protein intake is low today. Try adding eggs, paneer, or lentils to your next meal. 💪';
+  else if(wp>=80&&st>=7000)msg='Great day so far! Hydration is strong and you\'ve hit 70%+ of your step goal. Keep it up! ✦';
+  else msg='You\'re making progress today. Stay consistent and Aurora will guide you to your best self. ✦';
+  document.getElementById('dash-insight').textContent=msg;
+}
+
+// ══════════════════════════════════════════════════════════
+//  WATER
+// ══════════════════════════════════════════════════════════
+function addWater(ml){
+  waterMl+=ml;lsSet('aur_water',waterMl);
+  logWaterEntry(ml);refreshWater();refreshDashboard();
+  if(waterMl>=2500)showToast('Goal reached! 🎉','You hit your daily hydration goal!','ti-trophy','');
+}
+function addCustomWater(){
+  const v=parseInt(document.getElementById('custom-water-input').value)||0;
+  if(v<50||v>2000){showToast('Invalid amount','Enter between 50 and 2000 ml','ti-alert-triangle','warn');return;}
+  addWater(v);document.getElementById('custom-water-input').value='';
+}
+function logWaterEntry(ml){
+  const now=new Date();
+  const time=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  const log=document.getElementById('water-log');
+  if(log.querySelector('div[data-empty]'))log.innerHTML='';
+  const e=document.createElement('div');
+  e.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:.5px solid var(--aur-border);';
+  e.innerHTML=`<div style="font-size:13px;">Added</div><div style="display:flex;align-items:center;gap:8px;"><span class="pill pt">+${ml}ml</span><span style="font-size:11px;color:var(--aur-muted);">${time}</span></div>`;
+  log.prepend(e);
+}
+function refreshWater(){
+  const pct=Math.min(Math.round((waterMl/2500)*100),100);
+  document.getElementById('bottle-fill').style.height=pct+'%';
+  document.getElementById('water-display').innerHTML=(waterMl/1000).toFixed(1)+'<span style="font-size:18px;font-weight:400;">L</span>';
+  document.getElementById('water-pct-pill').textContent=pct+'% done';
+  const rem=Math.max(2500-waterMl,0);
+  document.getElementById('water-remain-text').textContent=rem>0?(rem)+'ml remaining to hit your goal':'Daily goal reached! 🎉';
+  document.getElementById('water-bar-full').style.width=pct+'%';
+}
+
+// ── Water reminder ──
+function toggleWaterReminder(){
+  waterReminderOn=!waterReminderOn;
+  lsSet('aur_water_remind',waterReminderOn);
+  const knob=document.getElementById('remind-knob');
+  const toggle=document.getElementById('remind-toggle');
+  toggle.style.background=waterReminderOn?'var(--aur-teal)':'rgba(255,255,255,0.15)';
+  knob.style.left=waterReminderOn?'21px':'3px';
+  document.getElementById('remind-status').textContent=waterReminderOn?'Every 90 minutes':'Reminders off';
+  if(waterReminderOn)startWaterReminder();else stopWaterReminder();
+}
+function startWaterReminder(){
+  stopWaterReminder();
+  if(!waterReminderOn)return;
+  waterReminderInterval=setInterval(()=>{
+    if(waterMl<2500)showToast('Time to hydrate! 💧','You haven\'t logged water in a while. Stay on track!','ti-droplet','');
+  },90*60*1000); // 90 min
+}
+function stopWaterReminder(){if(waterReminderInterval){clearInterval(waterReminderInterval);waterReminderInterval=null;}}
+function startReminders(){
+  // Init toggle UI
+  const knob=document.getElementById('remind-knob');
+  const toggle=document.getElementById('remind-toggle');
+  toggle.style.background=waterReminderOn?'var(--aur-teal)':'rgba(255,255,255,0.15)';
+  knob.style.left=waterReminderOn?'21px':'3px';
+  if(waterReminderOn)startWaterReminder();
+  // Bedtime reminder at 10 PM
+  const now=new Date();
+  const bedtime=new Date();bedtime.setHours(22,0,0,0);
+  if(bedtime>now){
+    setTimeout(()=>{
+      if(!sleepLog.active)showToast('Bedtime reminder 🌙','It\'s 10 PM — time to wind down for a good night\'s sleep.','ti-moon','warn');
+    },bedtime-now);
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  SLEEP
+// ══════════════════════════════════════════════════════════
+let sleepTickInterval=null;
+function toggleSleep(){
+  if(sleepLog.active){
+    // Wake up
+    const dur=Math.floor((Date.now()-sleepLog.start)/1000);
+    sleepLog.sessions.push({start:sleepLog.start,end:Date.now(),duration:dur});
+    sleepLog.active=false;sleepLog.start=null;
+    lsSet('aur_sleep',sleepLog);
+    clearInterval(sleepTickInterval);sleepTickInterval=null;
+    const fmt=fmtDuration(dur);
+    showToast('Good morning! ☀️','You slept '+fmt+'. '+( dur>=28800?'Great sleep!':dur>=21600?'A bit short, try for 8h.':'You need more sleep tonight.'),'ti-sun');
+    // Sleep alert if under-slept
+    if(dur<21600){
+      document.getElementById('sleep-alert').style.display='flex';
+      document.getElementById('sleep-alert-text').textContent='You only slept '+fmt+' — under the recommended 6 hours. Try going to bed 30 minutes earlier tonight. Aurora will remind you at 10:00 PM.';
+    }
+  } else {
+    // Sleep start
+    sleepLog.active=true;sleepLog.start=Date.now();
+    lsSet('aur_sleep',sleepLog);
+    showToast('Sleep tracking started 🌙','Good night! Aurora is tracking your sleep.','ti-moon');
+    sleepTickInterval=setInterval(refreshSleepTimer,1000);
+  }
+  refreshSleep();refreshDashboard();
+}
+function refreshSleepTimer(){
+  if(!sleepLog.active)return;
+  const dur=Math.floor((Date.now()-sleepLog.start)/1000);
+  document.getElementById('sleep-timer-text').textContent='Sleeping for '+fmtDuration(dur);
+}
+function fmtDuration(sec){
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60);
+  return h+'h '+(m<10?'0':'')+m+'m';
+}
+function refreshSleep(){
+  const sl=sleepLog;
+  const btn=document.getElementById('sleep-action-btn');
+  const statusCard=document.getElementById('sleep-status-card');
+  const statusText=document.getElementById('sleep-status-text');
+  const timerText=document.getElementById('sleep-timer-text');
+  const livePill=document.getElementById('sleep-live-pill');
+  if(sl.active){
+    btn.textContent='☀️ Wake up — end sleep tracking';
+    btn.className='sleep-btn sleep-end';
+    statusCard.className='sleep-status sleep-active';
+    statusText.textContent='Sleep tracking active';
+    livePill.style.display='inline-flex';
+    if(!sleepTickInterval)sleepTickInterval=setInterval(refreshSleepTimer,1000);
+    refreshSleepTimer();
+  } else {
+    btn.textContent='🌙 Start sleep tracking';
+    btn.className='sleep-btn sleep-start';
+    statusCard.className='sleep-status sleep-inactive';
+    statusText.textContent='Sleep tracking inactive';
+    timerText.textContent='Say "good night" or tap Start Sleep';
+    livePill.style.display='none';
+  }
+  // Last + avg
+  if(sl.sessions.length>0){
+    const last=sl.sessions[sl.sessions.length-1];
+    document.getElementById('sleep-last').textContent=fmtDuration(last.duration);
+    const avg=Math.round(sl.sessions.reduce((a,s)=>a+s.duration,0)/sl.sessions.length);
+    document.getElementById('sleep-avg').textContent=fmtDuration(avg);
+    const q=last.duration>=28800?'Good':last.duration>=21600?'Fair':'Poor';
+    document.getElementById('sleep-quality').textContent=q;
+    document.getElementById('sleep-quality').style.color=q==='Good'?'#2ECFB4':q==='Fair'?'#FAC775':'#F0997B';
+  }
+  // Week bars
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const maxSec=32400;
+  const container=document.getElementById('sleep-week-bars');
+  container.innerHTML='';
+  days.forEach((d,i)=>{
+    const sess=sl.sessions[sl.sessions.length-7+i];
+    const dur=sess?sess.duration:0;
+    const pct=Math.min(Math.round((dur/maxSec)*100),100);
+    const color=dur>=28800?'var(--aur-soft)':dur>=21600?'rgba(167,139,250,0.5)':'rgba(167,139,250,0.25)';
+    container.innerHTML+=`<div class="sbar"><div style="font-size:11px;color:var(--aur-muted);width:24px;">${d}</div><div style="flex:1;background:rgba(255,255,255,0.06);height:8px;border-radius:100px;overflow:hidden;"><div style="height:100%;border-radius:100px;background:${color};width:${pct}%;transition:width .8s;"></div></div><div style="font-size:11px;color:var(--aur-muted);width:38px;text-align:right;">${dur?fmtDuration(dur):'—'}</div></div>`;
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  STEPS
+// ══════════════════════════════════════════════════════════
+function addSteps(n){steps+=n;lsSet('aur_steps',steps);refreshSteps();refreshDashboard();}
+function addCustomSteps(){
+  const v=parseInt(document.getElementById('custom-steps-input').value)||0;
+  if(v<1){return;}
+  addSteps(v);document.getElementById('custom-steps-input').value='';
+}
+function refreshSteps(){
+  const pct=Math.min(Math.round((steps/10000)*100),100);
+  document.getElementById('steps-big').textContent=steps.toLocaleString();
+  document.getElementById('steps-pct-pill').textContent=pct+'%';
+  const arc=document.getElementById('steps-ring-arc');
+  arc.style.strokeDashoffset=314-(314*pct/100);
+  const rem=Math.max(10000-steps,0);
+  document.getElementById('steps-sub-text').textContent=rem>0?rem.toLocaleString()+' steps to reach your 10,000 goal':'Daily step goal reached! 🎉';
+  document.getElementById('steps-distance').textContent=(steps*0.00075).toFixed(1)+' km';
+  document.getElementById('steps-cal').textContent=Math.round(steps*0.04)+' kcal';
+  document.getElementById('steps-active').textContent=Math.round(steps/100)+' min';
+  const ins=document.getElementById('steps-insight');
+  if(steps>=10000)ins.textContent='🎉 You hit 10,000 steps today! Outstanding — keep that momentum tomorrow.';
+  else if(steps>=7000)ins.textContent='Almost there! You\'re 70%+ done. A short evening walk will push you past the goal.';
+  else if(steps>=3000)ins.textContent='Good start! Try taking stairs instead of lifts to add steps without extra effort.';
+  else ins.textContent='Start moving! Even a 10-minute walk adds ~1,000 steps and boosts your mood significantly.';
+}
+
+// ══════════════════════════════════════════════════════════
+//  NUTRITION — AI MACRO CALC
+// ══════════════════════════════════════════════════════════
+const mealBg={Breakfast:'rgba(250,199,117,0.12)',Lunch:'rgba(46,207,180,0.1)',Dinner:'rgba(167,139,250,0.12)',Snack:'rgba(240,153,123,0.12)'};
+const mealClr={Breakfast:'#FAC775',Lunch:'#2ECFB4',Dinner:'#A78BFA',Snack:'#F0997B'};
+const mealIcon={Breakfast:'ti-sun',Lunch:'ti-building-store',Dinner:'ti-moon',Snack:'ti-apple'};
+
+function getMealTotals(){return meals.reduce((a,m)=>({kcal:a.kcal+m.kcal,protein:a.protein+m.protein,carbs:a.carbs+m.carbs,fat:a.fat+m.fat}),{kcal:0,protein:0,carbs:0,fat:0});}
+
+function openAddMealModal(){
+  document.getElementById('meal-desc').value='';
+  document.getElementById('meal-preview').style.display='none';
+  document.getElementById('save-btn-row').style.display='none';
+  document.getElementById('meal-ai-loading').style.display='none';
+  document.getElementById('meal-error').style.display='none';
+  document.getElementById('calc-btn').style.display='block';
+  document.getElementById('calc-btn').disabled=false;
+  document.getElementById('modal-meal').classList.add('open');
+}
+function setMealDesc(t){document.getElementById('meal-desc').value=t;}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+async function calcMacros(){
+  const desc=document.getElementById('meal-desc').value.trim();
+  if(desc.length<3){document.getElementById('meal-error').style.display='block';document.getElementById('meal-error').textContent='Please describe what you ate first.';return;}
+  document.getElementById('meal-ai-loading').style.display='flex';
+  document.getElementById('calc-btn').disabled=true;
+  document.getElementById('meal-preview').style.display='none';
+  document.getElementById('meal-error').style.display='none';
+  document.getElementById('save-btn-row').style.display='none';
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:`You are a nutrition expert. Return ONLY valid JSON with no markdown, no explanation. Format: {"kcal":NUMBER,"protein":NUMBER,"carbs":NUMBER,"fat":NUMBER} — realistic integers for: ${desc}`}]}]})
+    });
+    const data=await res.json();
+    const raw=data.candidates[0].content.parts[0].text;
+    const clean=raw.replace(/```json|```/g,'').trim();
+    const p=JSON.parse(clean);
+    const m={kcal:Math.round(p.kcal||0),protein:Math.round(p.protein||0),carbs:Math.round(p.carbs||0),fat:Math.round(p.fat||0)};
+    ['kcal','protein','carbs','fat'].forEach(k=>{
+      document.getElementById('prev-'+k).textContent=m[k];
+      document.getElementById('edit-'+k).value=m[k];
+    });
+    document.getElementById('meal-preview').style.display='block';
+    document.getElementById('save-btn-row').style.display='block';
+    document.getElementById('calc-btn').style.display='none';
+  }catch(e){
+    document.getElementById('meal-error').style.display='block';
+    document.getElementById('meal-error').textContent='Could not calculate macros. Please check your connection or try again.';
+    document.getElementById('calc-btn').disabled=false;
+  }
+  document.getElementById('meal-ai-loading').style.display='none';
+}
+
+function saveMeal(){
+  const now=new Date();
+  const time=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  meals.push({
+    id:Date.now(),
+    type:document.getElementById('meal-type').value,
+    desc:document.getElementById('meal-desc').value.trim(),
+    kcal:parseInt(document.getElementById('edit-kcal').value)||0,
+    protein:parseInt(document.getElementById('edit-protein').value)||0,
+    carbs:parseInt(document.getElementById('edit-carbs').value)||0,
+    fat:parseInt(document.getElementById('edit-fat').value)||0,
+    time
+  });
+  lsSet('aur_meals',meals);
+  closeModal('modal-meal');
+  refreshNutrition();refreshDashboard();
+  showToast('Meal logged! 🥗','Macros updated on your dashboard.','ti-salad');
+}
+
+function deleteMeal(id){meals=meals.filter(m=>m.id!==id);lsSet('aur_meals',meals);refreshNutrition();refreshDashboard();}
+
+function refreshNutrition(){
+  const t=getMealTotals();
+  const pct=Math.min(Math.round((t.kcal/nutGoals.kcal)*100),100);
+  document.getElementById('nut-total-kcal').textContent=t.kcal.toLocaleString();
+  document.getElementById('nut-kcal-pill').textContent=t.kcal.toLocaleString()+' kcal';
+  document.getElementById('nut-goal-display').textContent=nutGoals.kcal.toLocaleString();
+  document.getElementById('nut-kcal-bar').style.width=pct+'%';
+  document.getElementById('nut-protein').textContent=t.protein+'g';
+  document.getElementById('nut-carbs').textContent=t.carbs+'g';
+  document.getElementById('nut-fat').textContent=t.fat+'g';
+  document.getElementById('nut-protein-bar').style.width=Math.min(Math.round((t.protein/nutGoals.protein)*100),100)+'%';
+  document.getElementById('nut-carbs-bar').style.width=Math.min(Math.round((t.carbs/nutGoals.carbs)*100),100)+'%';
+  document.getElementById('nut-fat-bar').style.width=Math.min(Math.round((t.fat/nutGoals.fat)*100),100)+'%';
+  // Meals list
+  const list=document.getElementById('meals-list');
+  const empty=document.getElementById('meals-empty');
+  if(meals.length===0){list.innerHTML='';empty.style.display='block';}
+  else{
+    empty.style.display='none';
+    list.innerHTML=meals.map(m=>`
+      <div class="mrow">
+        <div class="micon" style="background:${mealBg[m.type]}"><i class="ti ${mealIcon[m.type]||'ti-bowl-chopsticks'}" style="font-size:18px;color:${mealClr[m.type]};"></i></div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:500;">${m.type}</div>
+          <div style="font-size:11px;color:var(--aur-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px;">${m.desc||'—'}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.28);margin-top:2px;">${m.time} · P:${m.protein}g C:${m.carbs}g F:${m.fat}g</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+          <span class="pill pa">${m.kcal} kcal</span>
+          <div class="delit" onclick="deleteMeal(${m.id})"><i class="ti ti-trash" style="font-size:13px;color:#F0997B;"></i></div>
+        </div>
+      </div>`).join('');
+  }
+  // Insight
+  const ins=document.getElementById('nut-insight');
+  if(meals.length===0)ins.textContent='Start logging meals for personalized insights.';
+  else if(pct>90)ins.textContent='You\'ve nearly hit your calorie goal! Focus on hydration and rest.';
+  else if(t.protein<nutGoals.protein*0.4)ins.textContent='Protein is low today. Add eggs, lentils, or paneer to your next meal.';
+  else if(t.fat>nutGoals.fat*0.85)ins.textContent='Fat intake is high. Balance with lighter, fibre-rich options at dinner.';
+  else ins.textContent='Great balance so far! Keep logging to stay on track for your daily goals.';
+}
+
+// ── AI Meal Suggestions ──
+async function loadSuggestions(){
+  const tots=getMealTotals();
+  const rem=nutGoals.kcal-tots.kcal;
+  const el=document.getElementById('food-suggestions');
+  el.innerHTML='<span style="font-size:12px;color:var(--aur-muted);">Loading suggestions…</span>';
+  try{
+    const prompt=`You are a nutrition AI. The user has ${tots.kcal} kcal so far today (goal: ${nutGoals.kcal} kcal, ${rem} remaining). Return ONLY a JSON array of 5 short meal suggestions (each max 5 words) as strings. Example: ["Dal khichdi","Grilled chicken wrap","Fruit salad","Egg sandwich","Paneer tikka"]`;
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+    });
+    const data=await res.json();
+    const raw=data.candidates[0].content.parts[0].text.replace(/```json|```/g,'').trim();
+    const list=JSON.parse(raw);
+    el.innerHTML=list.map(s=>`<div class="qchip" onclick="setMealDescAndOpen('${s}')">${s}</div>`).join('');
+  }catch(e){
+    el.innerHTML='<span style="font-size:12px;color:#F0997B;">Could not load suggestions.</span>';
+  }
+}
+function setMealDescAndOpen(txt){
+  openAddMealModal();
+  setTimeout(()=>{document.getElementById('meal-desc').value=txt;},50);
+}
+
+// ── Goal modal ──
+function openGoalModal(){
+  document.getElementById('g-kcal').value=nutGoals.kcal;
+  document.getElementById('g-protein').value=nutGoals.protein;
+  document.getElementById('g-carbs').value=nutGoals.carbs;
+  document.getElementById('g-fat').value=nutGoals.fat;
+  document.getElementById('modal-goal').classList.add('open');
+}
+function saveGoal(){
+  nutGoals={kcal:parseInt(document.getElementById('g-kcal').value)||2000,protein:parseInt(document.getElementById('g-protein').value)||120,carbs:parseInt(document.getElementById('g-carbs').value)||250,fat:parseInt(document.getElementById('g-fat').value)||65};
+  lsSet('aur_nutgoals',nutGoals);
+  closeModal('modal-goal');refreshNutrition();
+}
+
+// ══════════════════════════════════════════════════════════
+//  HABITS
+// ══════════════════════════════════════════════════════════
+function toggleHabit(el){
+  el.classList.toggle('done');
+  const row=el.closest('.habit-row');
+  const pill=row.querySelector('.pill');
+  if(el.classList.contains('done')){el.innerHTML='<i class="ti ti-check" style="font-size:13px;color:#0A0E1A;"></i>';pill.className='pill pt';pill.textContent='Done';}
+  else{el.innerHTML='';pill.className='pill';pill.style.cssText='background:rgba(255,255,255,0.06);color:var(--aur-muted);';pill.textContent='Pending';}
+  refreshDashboard();
+}
+
+// ══════════════════════════════════════════════════════════
+//  AI CHAT — Gemini + intent parsing
+// ══════════════════════════════════════════════════════════
+function addUserMsg(txt){
+  const c=document.getElementById('chat-container');
+  const b=document.createElement('div');b.className='cbubble buser';b.textContent=txt;b.style.alignSelf='flex-end';
+  c.appendChild(b);c.scrollTop=c.scrollHeight;
+}
+function addAIMsg(txt){
+  const c=document.getElementById('chat-container');
+  const b=document.createElement('div');b.className='cbubble bai';
+  b.innerHTML='<span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>';
+  c.appendChild(b);c.scrollTop=c.scrollHeight;
+  setTimeout(()=>{b.textContent=txt;c.scrollTop=c.scrollHeight;},900);
+}
+
+function parseIntent(text){
+  const t=text.toLowerCase().trim();
+  // Water logging
+  const waterMatch=t.match(/(\d+)\s*ml/);
+  if(waterMatch&&(t.includes('drank')||t.includes('drink')||t.includes('water')||t.includes('had')||t.includes('ml'))){
+    const ml=Number(waterMatch[1]);waterMl+=ml;lsSet('aur_water',waterMl);logWaterEntry(ml);refreshWater();refreshDashboard();
+    return `Done! I've added ${ml}ml to your hydration log. You're now at ${(waterMl/1000).toFixed(1)}L today — ${Math.round((waterMl/2500)*100)}% of your goal. ${waterMl>=2500?'🎉 Goal reached!':'Keep it up! 💧'}`;
+  }
+  // Steps
+  const stepsMatch=t.match(/(\d[\d,]*)\s*steps/);
+  if(stepsMatch&&(t.includes('walked')||t.includes('did')||t.includes('steps')||t.includes('went'))){
+    const n=parseInt(stepsMatch[1].replace(',',''));steps+=n;lsSet('aur_steps',steps);refreshSteps();refreshDashboard();
+    return `Steps logged! Added ${n.toLocaleString()} steps. Your total today is ${steps.toLocaleString()} — ${Math.round((steps/10000)*100)}% of your goal. 🚶`;
+  }
+  // Sleep triggers
+  if(t.includes('good night')||t.includes('going to sleep')||t.includes('going to bed')||t==='sleep'){
+    if(!sleepLog.active){sleepLog.active=true;sleepLog.start=Date.now();lsSet('aur_sleep',sleepLog);refreshSleep();refreshDashboard();sleepTickInterval=setInterval(refreshSleepTimer,1000);}
+    return 'Good night! 🌙 Sleep tracking has started. I\'ll track your sleep duration and give you insights in the morning. Sweet dreams!';
+  }
+  if(t.includes('good morning')||t.includes('woke up')||t.includes('i\'m awake')||t.includes('wake up')){
+    if(sleepLog.active){
+      const dur=Math.floor((Date.now()-sleepLog.start)/1000);
+      sleepLog.sessions.push({start:sleepLog.start,end:Date.now(),duration:dur});
+      sleepLog.active=false;sleepLog.start=null;lsSet('aur_sleep',sleepLog);
+      clearInterval(sleepTickInterval);sleepTickInterval=null;
+      refreshSleep();refreshDashboard();
+      const fmt=fmtDuration(dur);
+      if(dur<21600)return `Good morning! ☀️ You slept ${fmt}. That's below the recommended 7-8 hours. Tonight, try going to bed 30 minutes earlier. I'll remind you at 10 PM. 💙`;
+      if(dur>=28800)return `Good morning! ☀️ You got a great ${fmt} of sleep! Your body and mind are well-rested. Have an amazing day! ✦`;
+      return `Good morning! ☀️ You slept ${fmt}. Decent rest — aim for 8 hours tonight for peak performance. Drink a glass of water to start your day! 💧`;
+    }
+    return 'Good morning! ☀️ Ready to have a great day? Let\'s check your health goals!';
+  }
+  // Summary
+  if(t.includes('how am i doing')||t.includes('my progress')||t.includes('summary')){
+    const tots=getMealTotals();
+    return `Here's your summary today:\n💧 Water: ${(waterMl/1000).toFixed(1)}L / 2.5L (${Math.round((waterMl/2500)*100)}%)\n🚶 Steps: ${steps.toLocaleString()} / 10,000\n🍽️ Calories: ${tots.kcal} / ${nutGoals.kcal} kcal\n🌙 Sleep: ${sleepLog.sessions.length>0?fmtDuration(sleepLog.sessions[sleepLog.sessions.length-1].duration):'Not logged yet'}\n\nKeep going — you're building great habits! ✦`;
+  }
+  return null;
+}
+
+async function sendChat(){
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();if(!text)return;
+  addUserMsg(text);input.value='';
+  const local=parseIntent(text);
+  if(local){setTimeout(()=>addAIMsg(local),300);return;}
+  // Gemini with health context
+  const tots=getMealTotals();
+  const ctx=`You are Aurora, a warm and intelligent personal health companion app. Keep responses concise (under 80 words), supportive, and actionable. User context: water today=${(waterMl/1000).toFixed(1)}L, steps=${steps}, calories=${tots.kcal}kcal, sleep sessions=${sleepLog.sessions.length}.`;
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:ctx+'\n\nUser: '+text}]}]})
+    });
+    const data=await res.json();
+    addAIMsg(data.candidates[0].content.parts[0].text);
+  }catch(e){addAIMsg('Sorry, I couldn\'t connect right now. Please check your internet and try again.');}
+}
+function sendQuick(txt){addUserMsg(txt);document.getElementById('chat-input').value='';const local=parseIntent(txt);if(local){setTimeout(()=>addAIMsg(local),300);return;}sendChatRaw(txt);}
+async function sendChatRaw(text){
+  const tots=getMealTotals();
+  const ctx=`You are Aurora, a warm and intelligent personal health companion app. Keep responses concise (under 80 words), supportive, and actionable. User context: water today=${(waterMl/1000).toFixed(1)}L, steps=${steps}, calories=${tots.kcal}kcal.`;
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:ctx+'\n\nUser: '+text}]}]})
+    });
+    const data=await res.json();
+    addAIMsg(data.candidates[0].content.parts[0].text);
+  }catch(e){addAIMsg('Sorry, I couldn\'t connect right now.');}
+}
+
+// ── Voice ──
+let voiceActive=false;
+function toggleVoice(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    // Demo mode
+    voiceActive=!voiceActive;
+    const btn=document.getElementById('voice-btn');const icon=document.getElementById('mic-icon');
+    if(voiceActive){btn.style.background='rgba(46,207,180,0.25)';btn.style.borderColor='var(--aur-teal)';icon.style.color='white';
+      setTimeout(()=>{voiceActive=false;btn.style.background='';btn.style.borderColor='';icon.style.color='var(--aur-teal)';
+        const demos=['I drank 500ml of water','Good night','How am I doing today?'];
+        const d=demos[Math.floor(Math.random()*demos.length)];
+        addUserMsg(d+' 🎙️');const local=parseIntent(d);if(local){setTimeout(()=>addAIMsg(local),300);}
+        else sendChatRaw(d);},2000);
+    }
+    return;
+  }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const rec=new SR();rec.lang='en-US';rec.interimResults=false;
+  document.getElementById('voice-btn').style.background='rgba(46,207,180,0.25)';
+  document.getElementById('mic-icon').style.color='white';
+  rec.onresult=e=>{
+    const t=e.results[0][0].transcript;
+    document.getElementById('voice-btn').style.background='';
+    document.getElementById('mic-icon').style.color='var(--aur-teal)';
+    addUserMsg(t+' 🎙️');const local=parseIntent(t);if(local){setTimeout(()=>addAIMsg(local),300);}else sendChatRaw(t);
+  };
+  rec.onerror=()=>{document.getElementById('voice-btn').style.background='';document.getElementById('mic-icon').style.color='var(--aur-teal)';};
+  rec.start();
+}
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+(function init(){
+  // If already logged in, skip to dashboard
+  if(currentUser){
+    showScreen('screen-main');
+    refreshDashboard();refreshWater();refreshSteps();refreshSleep();refreshNutrition();
+    startReminders();
+  }
+  // Init water toggle UI
+  const knob=document.getElementById('remind-knob');
+  const tog=document.getElementById('remind-toggle');
+  tog.style.background=waterReminderOn?'var(--aur-teal)':'rgba(255,255,255,0.15)';
+  knob.style.left=waterReminderOn?'21px':'3px';
+  // Habits pill
+  const done=document.querySelectorAll('#habits-list .hcheck.done').length;
+  const total=document.querySelectorAll('#habits-list .habit-row').length;
+  document.getElementById('habits-pill').textContent=done+' / '+total;
+  document.getElementById('hab-streak').textContent='12 🔥';
+  document.getElementById('hab-week').textContent='89%';
+  document.getElementById('hab-best').textContent='21';
+})();
+</script>
+</body>
+</html>
